@@ -374,3 +374,12 @@ docker rm -f api-a api-b
 
 `php artisan serve` es solo para laboratorio. Informe: `docs/pdf/Practica_4_1_Aislamiento_Anthony_Mejia.pdf`.
 
+---
+
+## 12. Práctica 4.2 – Integración continua
+
+`.github/workflows/ci.yml` se ejecuta en cada `push` y `pull_request`: instala Composer, valida la sintaxis,
+prueba `/api/health`, crea el esquema en un PostgreSQL desechable y ejecuta la suite.
+
+Informe: `docs/pdf/Practica_4_2_CI_Anthony_Mejia.pdf`.
+
