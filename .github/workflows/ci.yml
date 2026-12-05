@@ -1,0 +1,81 @@
+# Practica 4.2: integracion continua de la API Laravel (carpeta backend/).
+name: CI Laravel
+
+on:
+  push:
+  pull_request:
+
+# El flujo solo necesita leer el codigo.
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Instalar y probar la API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend
+
+    # PostgreSQL desechable: existe solo durante la ejecucion y no usa contrasena.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nexo_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d nexo_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    # Sustituyen a los valores de .env.example; no hay secretos ni se toca la base real.
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nexo_ci
+      DB_USERNAME: postgres
+      DB_SSLMODE: disable
+
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v7
+
+      - name: Preparar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, intl, zip, sockets, pcntl, pdo_pgsql, pgsql, pdo_sqlite
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Validar composer.json y sintaxis PHP
+        run: |
+          composer validate --no-check-publish
+          find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Configurar el entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Prueba de /api/health
+        run: php artisan test tests/Integracion/Laboratorio/HealthTest.php
+
+      - name: Crear el esquema en PostgreSQL
+        run: php artisan migrate --force
+
+      # Las pruebas de concurrencia confirman datos reales, por eso van al final.
+      - name: Pruebas de la API
+        run: php artisan test --exclude-group=concurrente
+
+      - name: Pruebas de concurrencia
+        run: php artisan test --group=concurrente
