@@ -402,3 +402,25 @@ docker compose down                  # añadir -v para borrar los datos
 
 Informe: `docs/pdf/Practica_4_3_Entornos_Anthony_Mejia.pdf`.
 
+---
+
+## 14. Práctica 4.4 – Estabilidad y observabilidad
+
+`GET /api/health` (proceso vivo) y `GET /api/ready` (200 o 503 según PostgreSQL), con `X-Correlation-ID`.
+En `estabilidad/`, NGINX balancea dos instancias.
+
+```bash
+cd estabilidad
+cp .env.example .env                      # completar APP_KEY y DB_PASSWORD
+docker compose up -d --build
+./solicitudes.sh prueba 6 /api/ready
+docker compose stop db                    # ready: 503; health: 200
+docker compose start db
+docker compose stop api-a                 # el proxy sigue con api-b
+docker compose start api-a
+docker compose logs --no-log-prefix proxy
+docker compose down
+```
+
+Informe: `docs/pdf/Practica_4_4_Estabilidad_Anthony_Mejia.pdf`.
+

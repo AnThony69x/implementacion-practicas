@@ -6,6 +6,7 @@ use App\Http\Controllers\Carrito\CarritoController;
 use App\Http\Controllers\Categorias\CategoriaController;
 use App\Http\Controllers\Laboratorio\AsincronoController;
 use App\Http\Controllers\Laboratorio\EnrutamientoController;
+use App\Http\Controllers\Laboratorio\EstadoServicioController;
 use App\Http\Controllers\Laboratorio\NormalizacionController;
 use App\Http\Controllers\Laboratorio\OrquestadorController;
 use App\Http\Controllers\Laboratorio\PedidoLaboratorioController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Productos\ProductoController;
 use App\Http\Controllers\Publicaciones\PublicacionController;
 use App\Http\Controllers\Tienda\ConfiguracionTiendaController;
 use App\Http\Controllers\Usuarios\UsuarioController;
+use App\Http\Middleware\RegistrarCorrelacion;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -230,5 +232,8 @@ Route::get('resumen-solicitud/{id}', [OrquestadorController::class, 'resumen'])-
 // Practica 3.4: ruta literal de la guia (POST /api/solicitudes), mismo controlador que laboratorio/
 Route::post('solicitudes', [SolicitudController::class, 'store'])->middleware('throttle:30,1');
 
-// Practica 4.1: salud del proceso (GET /api/health). No consulta la base de datos; "instancia" es el hostname del contenedor.
-Route::get('health', static fn () => response()->json(['status' => 'ok', 'instancia' => gethostname()]));
+// Practicas 4.1 y 4.4: health (proceso vivo) y ready (dependencias). "instancia" es el hostname del contenedor.
+Route::middleware(RegistrarCorrelacion::class)->group(function (): void {
+    Route::get('health', [EstadoServicioController::class, 'health']);
+    Route::get('ready', [EstadoServicioController::class, 'ready']);
+});
