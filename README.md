@@ -332,3 +332,24 @@ curl -H 'X-Correlation-ID: abc-123' localhost:8000/api/resumen-solicitud/101
   o los productos existan.
 - **Catálogo mínimo:** la tabla `productos` solo tiene `nombre` y `precio`; `DatabaseSeeder` inserta 2
   productos de prueba (ids 1 y 4). Ejecutarlo dos veces falla por ids duplicados: usar `php artisan migrate:fresh --seed`.
+
+---
+
+## 10. Práctica 3.4 – Eventos
+
+`POST /api/v1/laboratorio/solicitudes` (o `/api/solicitudes`) guarda la solicitud y emite `SolicitudCreada`.
+Dos consumidores reaccionan: `RegistrarAuditoria` y `NotificarResponsable`. Usa una SQLite propia
+(`backend/database/laboratorio.sqlite`), sin tocar la base del proyecto.
+
+```bash
+cd backend
+touch database/laboratorio.sqlite
+php artisan migrate --database=laboratorio --path=database/migrations/laboratorio
+php artisan serve
+curl -X POST localhost:8000/api/v1/laboratorio/solicitudes -H 'Content-Type: application/json' \
+  -H 'X-Correlation-ID: sol-001' -d '{"asunto":"Torta para el sabado"}'
+grep sol-001 storage/logs/laravel.log
+php artisan test tests/Integracion/Laboratorio/SolicitudEventoTest.php
+```
+
+Repetir `sol-001` responde 422: la correlación es única. Informe: `docs/pdf/Practica_3_4_Eventos_Anthony_Mejia.pdf`.

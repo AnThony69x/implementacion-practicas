@@ -32,6 +32,11 @@ final class ContextoAuditoria
 
     private static function aplicar(Connection $conexion, ?int $usuarioId = null): void
     {
+        // set_config solo existe en PostgreSQL (la SQLite de laboratorio tambien abre transacciones).
+        if ($conexion->getDriverName() !== 'pgsql') {
+            return;
+        }
+
         $solicitud = request();
         $consola = $solicitud->route() === null;
 

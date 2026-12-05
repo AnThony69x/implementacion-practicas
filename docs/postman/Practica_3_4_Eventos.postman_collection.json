@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Practica 3.4 - Eventos (SolicitudCreada)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Solicitud 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.test('correlacion', () => pm.expect(pm.response.json().data.correlation_id).to.eql('sol-001'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asunto\": \"Torta de cumpleanos para el sabado\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/laboratorio/solicitudes"
+      }
+    },
+    {
+      "name": "Solicitud 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.test('correlacion', () => pm.expect(pm.response.json().data.correlation_id).to.eql('sol-002'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-002"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asunto\": \"Cambio de direccion de entrega\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/laboratorio/solicitudes"
+      }
+    },
+    {
+      "name": "Caso de fallo - sin asunto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-422"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{base_url}}/api/v1/laboratorio/solicitudes"
+      }
+    }
+  ]
+}

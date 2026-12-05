@@ -32,6 +32,14 @@ return [
 
     'connections' => [
 
+        // Practica 3.4: SQLite aislada del esquema NexoCommerce.
+        'laboratorio' => [
+            'driver' => 'sqlite',
+            'database' => database_path('laboratorio.sqlite'),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+        ],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),

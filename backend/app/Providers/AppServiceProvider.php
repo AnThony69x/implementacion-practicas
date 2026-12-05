@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use App\Aplicacion\Autenticacion\Contratos\NotificacionServiceInterface;
 use App\Aplicacion\Autenticacion\Contratos\TokenServiceInterface;
+use App\Aplicacion\Laboratorio\Eventos\NotificarResponsable;
+use App\Aplicacion\Laboratorio\Eventos\RegistrarAuditoria;
+use App\Aplicacion\Laboratorio\Eventos\SolicitudCreada;
 use App\Aplicacion\Multimedia\Contratos\AlmacenamientoArchivosInterface;
 use App\Aplicacion\Notificaciones\Listeners\CrearAvisos;
 use App\Dominio\Autenticacion\Repositorios\CuentaOAuthRepositorioInterface;
@@ -104,5 +107,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(PagoRegistrado::class, [CrearAvisos::class, 'pagoRegistrado']);
         Event::listen(PagoVerificado::class, [CrearAvisos::class, 'pagoVerificado']);
         Event::listen(EstadoPedidoCambiado::class, [CrearAvisos::class, 'estadoPedidoCambiado']);
+
+        // Practica 3.4: un evento, dos consumidores independientes.
+        Event::listen(SolicitudCreada::class, RegistrarAuditoria::class);
+        Event::listen(SolicitudCreada::class, NotificarResponsable::class);
     }
 }

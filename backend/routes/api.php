@@ -9,6 +9,7 @@ use App\Http\Controllers\Laboratorio\EnrutamientoController;
 use App\Http\Controllers\Laboratorio\NormalizacionController;
 use App\Http\Controllers\Laboratorio\OrquestadorController;
 use App\Http\Controllers\Laboratorio\PedidoLaboratorioController;
+use App\Http\Controllers\Laboratorio\SolicitudController;
 use App\Http\Controllers\Multimedia\MultimediaController;
 use App\Http\Controllers\Notificaciones\NotificacionController;
 use App\Http\Controllers\Pagos\PagoController;
@@ -218,8 +219,13 @@ Route::prefix('v1')->group(function (): void {
         // Practica 3.2: Content-Based Router + Message Filter (consumidores simulados)
         Route::post('enrutamiento/mensajes', [EnrutamientoController::class, 'recibir']);
         Route::get('enrutamiento/consumidores', [EnrutamientoController::class, 'consumidores']);
+        // Practica 3.4: eventos (SolicitudCreada -> auditoria y notificacion)
+        Route::post('solicitudes', [SolicitudController::class, 'store'])->middleware('throttle:30,1');
     });
 });
 
 // Practica 3.3: ruta literal del enunciado (GET /api/resumen-solicitud/{id}), mismo controlador que laboratorio/
 Route::get('resumen-solicitud/{id}', [OrquestadorController::class, 'resumen'])->whereNumber('id');
+
+// Practica 3.4: ruta literal de la guia (POST /api/solicitudes), mismo controlador que laboratorio/
+Route::post('solicitudes', [SolicitudController::class, 'store'])->middleware('throttle:30,1');
