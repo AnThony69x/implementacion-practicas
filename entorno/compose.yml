@@ -1,0 +1,70 @@
+# Practica 4.3: cinco componentes. Solo el proxy publica un puerto en el equipo anfitrion.
+name: is803-entorno
+
+services:
+  cliente:
+    image: nginx:1.27-alpine # se usa solo por traer curl y nc
+    command: ["sleep", "infinity"]
+    networks: [publica]
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - ./nginx/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [backend, archivos]
+    networks: [publica, aplicacion]
+
+  backend:
+    build: ../backend
+    image: is803-api:v1
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Defina APP_KEY en entorno/.env}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: nexo_entorno
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en entorno/.env}
+      DB_SSLMODE: disable # trafico dentro de una red interna de laboratorio
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [aplicacion, datos]
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nexo_entorno
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en entorno/.env}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nexo_entorno"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [datos]
+
+  archivos:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./archivos:/usr/share/nginx/html:ro
+    networks: [aplicacion]
+
+networks:
+  publica: {} # cliente <-> proxy
+  aplicacion:
+    internal: true # proxy <-> backend y archivos
+  datos:
+    internal: true # backend <-> db
+
+volumes:
+  datos-postgres:

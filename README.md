@@ -383,3 +383,22 @@ prueba `/api/health`, crea el esquema en un PostgreSQL desechable y ejecuta la s
 
 Informe: `docs/pdf/Practica_4_2_CI_Anthony_Mejia.pdf`.
 
+---
+
+## 13. Práctica 4.3 – Entorno de cinco componentes
+
+Cliente, proxy NGINX, backend Laravel, PostgreSQL y servidor de archivos en `entorno/`. Solo el proxy publica puerto.
+
+```bash
+cd entorno
+cp .env.example .env                 # completar APP_KEY y DB_PASSWORD (no se versiona)
+docker compose up -d --build
+docker compose exec backend php artisan migrate --force
+docker compose exec proxy nginx -t
+curl -i http://127.0.0.1:8088/api/health
+docker compose exec cliente nc -zv -w 3 db 5432     # debe fallar
+docker compose down                  # añadir -v para borrar los datos
+```
+
+Informe: `docs/pdf/Practica_4_3_Entornos_Anthony_Mejia.pdf`.
+
