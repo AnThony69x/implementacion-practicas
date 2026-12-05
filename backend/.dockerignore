@@ -3,6 +3,20 @@
 .env
 .env.*
 !.env.example
+# Credenciales y claves
+secrets
+auth.json
+**/*.pem
+**/*.key
+**/id_rsa*
+**/id_ed25519*
+.mcp.json
+.codex
+opencode.json
+boost.json
+# Datos locales: no pertenecen a la imagen
+**/*.sqlite*
+storage/app/multimedia
 vendor
 node_modules
 storage/logs/*

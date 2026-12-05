@@ -229,3 +229,6 @@ Route::get('resumen-solicitud/{id}', [OrquestadorController::class, 'resumen'])-
 
 // Practica 3.4: ruta literal de la guia (POST /api/solicitudes), mismo controlador que laboratorio/
 Route::post('solicitudes', [SolicitudController::class, 'store'])->middleware('throttle:30,1');
+
+// Practica 4.1: salud del proceso (GET /api/health). No consulta la base de datos; "instancia" es el hostname del contenedor.
+Route::get('health', static fn () => response()->json(['status' => 'ok', 'instancia' => gethostname()]));

@@ -353,3 +353,24 @@ php artisan test tests/Integracion/Laboratorio/SolicitudEventoTest.php
 ```
 
 Repetir `sol-001` responde 422: la correlación es única. Informe: `docs/pdf/Practica_3_4_Eventos_Anthony_Mejia.pdf`.
+
+---
+
+## 11. Práctica 4.1 – Ejecución y aislamiento
+
+Dos contenedores de la misma imagen. Desde `backend/`:
+
+```bash
+cp .env.docker.example .env.docker
+php artisan key:generate --show          # pegar en APP_KEY de .env.docker (no se versiona)
+docker build -t is803-api:v1 .
+docker run -d --name api-a --hostname api-a -p 8081:8000 --env-file .env.docker is803-api:v1
+docker run -d --name api-b --hostname api-b -p 8082:8000 --env-file .env.docker is803-api:v1
+curl localhost:8081/api/health           # {"status":"ok","instancia":"api-a"}
+curl localhost:8082/api/health           # {"status":"ok","instancia":"api-b"}
+docker stop api-a                        # 8081 deja de responder; 8082 sigue
+docker rm -f api-a api-b
+```
+
+`php artisan serve` es solo para laboratorio. Informe: `docs/pdf/Practica_4_1_Aislamiento_Anthony_Mejia.pdf`.
+
