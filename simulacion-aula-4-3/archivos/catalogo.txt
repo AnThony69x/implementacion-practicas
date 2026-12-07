@@ -1,0 +1,1 @@
+Archivo publico de prueba servido por el servidor de archivos (Proyecto de Aula 4.3).
